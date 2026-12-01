@@ -34,5 +34,8 @@ for file in pages:
 sitemap = ET.parse(ROOT / 'sitemap.xml')
 urls = {node.text for node in sitemap.findall('.//{*}loc')}
 assert urls == canonicals, 'Sitemap and canonical URLs differ'
-assert len(pages) == 34, f'Expected homepage + 33 products, found {len(pages)}'
+homepage = (ROOT / "index.html").read_text(encoding="utf-8")
+linked_products = set(re.findall(r'<h3><a href="(products/[^"/]+/)">', homepage))
+generated_products = {file.parent.relative_to(ROOT).as_posix() + "/" for file in pages[1:]}
+assert linked_products and linked_products == generated_products, "Homepage links and generated product pages differ"
 print(f'PASS: {len(pages)} pages; unique titles, H1s, canonical URLs, local links, JSON-LD and sitemap checked.')
